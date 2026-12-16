@@ -5,13 +5,13 @@ version: '3'
 
 # This information is used to generate the build assets.
 info:
-  companyName: "My Company" # The name of the company
-  productName: "My Product" # The name of the application
-  productIdentifier: "com.example.foundation" # The unique product identifier
-  description: "A foundation application" # The application description
-  copyright: "© 2026, My Company" # Copyright text
-  comments: "This is a comment" # Comments
-  version: "2.0.0" # The application version
+  companyName: "ToolShelf"
+  productName: "ToolShelf"
+  productIdentifier: "local.toolshelf.desktop"
+  description: "Local tool and package manager"
+  copyright: ""
+  comments: "Built with Foundation and Wails"
+  version: "0.3.0"
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension
   #                               # If not set and Assets.car exists, defaults to "appicon"

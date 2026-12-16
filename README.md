@@ -1,3 +1,55 @@
+# ToolShelf 0.3.0 · Windows / macOS / Linux
+
+ToolShelf 是一个跨平台桌面包管理器，支持在同一窗口管理开发工具版本和系统软件包。
+
+**[下载最新版本](https://github.com/FxRayHughes/ToolShelf/releases/latest)** · 每个平台都提供 x64（amd64）和 ARM64 压缩包。Apple 芯片的 Mac 请选择 darwin-arm64。
+
+按 Ctrl+K（macOS 为 ⌘K）搜索包名或版本。程序调用已安装的命令行工具，不会自动安装缺失的包管理器。Go 按目标系统选择适配器，Vite 同步选择目标平台的来源模块。构建脚本会检查生成的界面资源。
+
+| 可用平台 | 来源 |
+| --- | --- |
+| 三个平台 | mise、npm、pnpm、Bun、Cargo、.NET 全局工具、pipx、uv tool |
+| Windows | Scoop、WinGet、Chocolatey |
+| macOS 和 Linux | Homebrew |
+| macOS | MacPorts、Mac App Store（mas） |
+| Linux | APT、DNF、Pacman、Snap、Flatpak、Zypper、APK |
+
+Windows 需要 WebView2。WinGet 仅列出 winget 源能匹配的软件。macOS 包未做开发者签名和公证。mas 通过应用数字 ID 安装，只支持安装和更新。Linux 需要 GTK4、WebKitGTK 6.0 及图形会话，系统包操作需要 polkit 和可用的图形终端。Flatpak 限当前用户。系统包操作可能连带变更依赖，请先核对原生提示。
+
+- mise 可切换已安装的全局版本。用 `npm:@scope/package` 或 `npm:package` 从 mise 安装独立 npm 工具。项目配置仍优先。链接到原安装的版本保留原目录。
+- npm 和 pnpm 优先通过 `mise exec` 查询及变更全局包。Scoop 显示当前用户的安装，卸载会一并删除历史版本。变更前请核对包名和来源，安装脚本可执行代码。
+
+## 后台任务与设置
+
+任务中心支持撤回排队任务、终止运行中的命令，并按命令输出显示进度。终止操作不会回滚已经完成的改动。
+
+在「设置 → 代理与镜像」可配置默认代理和独立代理。支持的来源预设中国境内镜像，可单独启停、排序或删除。下载遇到网络故障时依次尝试备用镜像和原始源。校验失败会停止。网络偏好只用于 ToolShelf 启动的命令。
+
+确认操作后，任务按提交顺序在后台执行。点击任务中心图标可查看等待、执行、成功或失败状态以及命令结果。正常关闭窗口会先隐藏窗口并停止接收任务，待已接受的任务结束再退出。管理员授权仍需本人确认。任务记录保留在本次进程中，强制结束进程或断电后不会自动续传。
+
+支持单独下载的来源会显示下载入口。文件型下载写入用户目录的 `Downloads/ToolShelf-<来源>-<随机号>`，预取型任务写入包管理器缓存。任务结果会说明去向。
+
+左下角设置支持主题、语言、布局、显示路径、版本号和分页。空间管理按来源扫描，文件逻辑大小可能包含共享数据，不能直接视为可释放容量。仅在缓存路径核验通过且管理器支持维护时提供清理操作。
+
+## 构建
+
+准备 Go 1.26、Python 3.9+、Node、pnpm，生成 Windows 资源另需 Wails CLI 3.1.0。默认构建宿主平台。使用下列入口顺序构建，避免多个进程同时覆盖前端输出。产物位于 `bin/`，macOS 压缩包内为 `.app`。解压 Unix 包时请保留执行权限。
+
+```sh
+python3 build-toolshelf.py --target all --arch all
+python3 build-toolshelf.py --target darwin --arch arm64
+python3 build-toolshelf.py --target linux --arch amd64
+```
+
+```powershell
+./build-toolshelf.ps1 -Target all -Arch all
+./build-toolshelf.ps1 -Target windows -Arch amd64
+```
+
+设置环境变量 `SHELF_INTEGRATION=1` 后运行 `go test -count=1 ./internal/shelf` 可额外测试本机只读清单。
+
+本地分支基于 [Foundation](https://github.com/FxRayHughes/foundation) eab8558，参考 [Cork](https://github.com/FxRayHughes/Cork) 的分类、收藏和包详情设计。以下为上游脚手架文档，示例页与托盘服务没有在 ToolShelf 中启用。
+
 # Foundation
 
 [![Wails v3](https://img.shields.io/badge/Wails-v3.1.0-red)](https://v3.wails.io)

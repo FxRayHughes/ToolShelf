@@ -1,0 +1,31 @@
+.ts-app .ts-settings{justify-content:flex-start;background:none;border:0;margin:6px 3px;padding:10px;gap:11px}
+.ts-prefs{margin:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:0;width:min(730px,94vw);height:min(490px,88vh);box-shadow:0 24px 70px #0003}
+.ts-prefs::backdrop{background:#11182755;backdrop-filter:blur(3px)}
+.ts-prefs header,.prefs-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ts-prefs header{padding:0 18px 0 23px;height:58px;border-bottom:1px solid var(--line)}
+.prefs-body{display:grid;grid-template-columns:170px 1fr;height:calc(100% - 58px)}
+.prefs-tabs{display:flex;flex-direction:column;gap:5px;background:var(--panel);padding:15px 10px;border-right:1px solid var(--line)}
+.prefs-tabs button{justify-content:flex-start;gap:9px;background:none;border-color:transparent;padding:10px}
+.prefs-tabs small{margin-top:auto;color:var(--mute);padding-left:10px}
+.prefs-content{padding:23px 25px;min-width:0;overflow:auto;scrollbar-width:thin}
+.prefs-content h3{font-size:14px;font-weight:600}
+.prefs-content p,.prefs-content code{display:block;font-size:12px;color:var(--mute);overflow-wrap:anywhere;line-height:1.65;margin-block:5px}
+.prefs-content label{border-top:1px solid var(--line);padding-block:16px;cursor:pointer;font-size:13px}
+.prefs-content h3+label{margin-top:16px}
+.prefs-content select{border:1px solid var(--line);border-radius:7px;background:var(--panel);min-width:135px;padding:7px 9px}
+.prefs-content input{width:18px;height:18px;accent-color:var(--accent)}
+.prefs-themes,.prefs-layouts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 23px}
+.prefs-layouts{grid-template-columns:repeat(3,1fr)}
+.prefs-themes button{flex-direction:column;padding:5px 5px 7px;font-size:12px}
+.prefs-themes button>span{position:relative;width:100%;height:48px;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.prefs-themes i{position:absolute;display:block;left:0;width:29%;top:0;bottom:0;background:#eee;border-right:1px solid var(--line)}
+.prefs-themes i:nth-child(n+2){left:36%;top:26%;width:45%;height:4px;border:0;border-radius:3px;background:currentColor}
+.prefs-themes i:nth-child(3){top:48%;width:35%;opacity:.45}
+.prefs-themes svg{position:absolute;bottom:2px;right:3px}
+.ts-prefs button[aria-pressed=true]{background:var(--active);color:var(--accent);border-color:var(--accent)}
+.prefs-tabs button[aria-pressed=true]{border-color:transparent}
+.prefs-space{border-top:1px solid var(--line);padding:12px 0;margin-top:10px;font-size:13px}
+.prefs-space b{margin-right:auto}
+.prefs-space strong{font-weight:500;font-variant-numeric:tabular-nums}
+.prefs-space button{padding:4px 8px;font-size:12px}
+.prefs-space [role=alert]{border-radius:8px;padding:12px;background:var(--panel)}

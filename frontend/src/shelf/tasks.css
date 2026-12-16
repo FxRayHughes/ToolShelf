@@ -1,0 +1,31 @@
+.ts-task-actions {display:flex;align-items:center;gap:7px}
+.ts-app .ts-tasks {position:relative}
+.ts-tasks .ts-icon>span {position:absolute;top:-4px;right:-4px;min-width:16px;padding-inline:4px;line-height:16px;font-size:11px;border-radius:9px;color:white;background:var(--accent)}
+.ts-tasks .ts-icon>span.is-failed {background:#be3849}
+.ts-tasks #ts-task-list {position:absolute;right:0;top:calc(100% + 9px);z-index:12;width:min(380px,75vw);max-height:min(550px,72vh);overflow:auto;background:var(--surface,white);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 44px #151a3833}
+#ts-task-list header {position:sticky;top:0;z-index:1;background:inherit;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px}
+#ts-task-list :is(header span,small,p) {font-size:12px;color:var(--mute)}
+#ts-task-list header span {margin-left:auto}
+#ts-task-list p {padding:25px 16px;text-align:center;overflow-wrap:anywhere}
+#ts-task-list summary {display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);cursor:pointer;padding:12px 16px;color:var(--mute);font-size:12px}
+#ts-task-list summary::-webkit-details-marker {display:none}
+#ts-task-list summary strong {font-size:13px;color:var(--ink);font-weight:550;overflow-wrap:anywhere;display:block}
+#ts-task-list summary:hover {background:var(--hover)}
+#ts-task-list summary svg {width:19px;height:19px;flex:none}
+#ts-task-list summary[data-state=done] {color:#17986a}
+#ts-task-list summary[data-state=running] {color:var(--accent)}
+#ts-task-list summary[data-state=error],#ts-task-list p[role=alert] {color:#d14c50}
+#ts-task-list pre {max-height:220px;overflow:auto;white-space:pre-wrap;background:var(--panel,#eee);padding:12px;font-size:12px}
+#ts-task-list .ts-task-control {padding:0 16px 12px 45px}
+#ts-task-list .ts-task-line {display:flex;align-items:center;gap:10px;justify-content:space-between}
+#ts-task-list .ts-task-line progress {flex:1;min-width:0;height:10px;accent-color:var(--accent)}
+#ts-task-list .ts-task-line small {font-variant-numeric:tabular-nums}
+#ts-task-list .ts-task-control button {padding:4px 10px;font-size:12px}
+#ts-task-list .ts-task-control p {text-align:left;padding:7px 0}
+#ts-task-list .ts-task-confirm {text-align:right}
+#ts-task-list .ts-task-confirm button+button {margin-left:8px}
+.ts-app .ts-actions,.ts-app .ts-sub {flex-wrap:wrap}
+.ts-app .ts-detail h3 button.ts-icon {padding:3px}
+.ts-app .ts-dialog .ts-result.running {margin-top:12px}
+.ts-app .ts-dialog .ts-result.error {margin-top:12px}
+@media(max-width:1100px) { .ts-pane>.ts-bar h2 {overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ts-task-actions {gap:3px} }

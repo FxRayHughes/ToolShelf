@@ -27,10 +27,11 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
+      "@platform": ["src/shelf/platform/windows.ts"],
       "@/*": ["src/*"],
       "@bindings/*": ["bindings/*"]
     }
   },
-  "include": ["src", "bindings"],
+  "include": ["src/main.tsx", "src/shelf", "src/vite-env.d.ts"],
   "exclude": ["node_modules", "dist"]
 }

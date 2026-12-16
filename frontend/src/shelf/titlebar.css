@@ -1,0 +1,17 @@
+.ts-window-title {
+  --wails-draggable:drag;
+  display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;
+  height:40px;user-select:none;background:var(--panel);color:var(--ink);
+  border-bottom:1px solid var(--line);font:600 13px system-ui,sans-serif;
+}
+.ts-window-title span{pointer-events:none}
+.ts-window-title.ts-windows {padding-left:15px}
+.ts-window-title:is(.ts-linux,.ts-darwin) {justify-content:center; position:relative;padding-inline:100px}
+.ts-captions{--wails-draggable:no-drag;display:flex;height:100%;align-items:center}
+.ts-captions button{display:grid;place-items:center;width:46px;height:100%;border:none;background:transparent;color:inherit;padding:0}
+.ts-captions button:hover{background:var(--hover)}
+.ts-captions button:last-child:hover{background:#c8293b;color:white}
+.ts-captions button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.ts-linux .ts-captions{position:absolute;right:10px;gap:8px}
+.ts-linux .ts-captions button{border-radius:50%;width:26px;height:26px;background:var(--surface)}
+.ts-linux .ts-captions button:not(:last-child):hover{background:var(--active)}

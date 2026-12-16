@@ -16,6 +16,8 @@ build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 /foundation.exe
 /foundation
 /*.exe
+/toolshelf_windows_*.syso
+frontend/*.tsbuildinfo
 
 # 日志
 *.log

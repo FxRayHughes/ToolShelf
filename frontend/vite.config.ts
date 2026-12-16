@@ -1,11 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import wails from "@wailsio/runtime/plugins/vite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const target = process.env.TOOLSHELF_TARGET || (process.platform === 'win32' ? 'windows' : process.platform);
+if (!['windows', 'darwin', 'linux'].includes(target)) {
+  throw new Error(`Unsupported TOOLSHELF_TARGET: ${target}`);
+}
 
 // 应用版本唯一事实源：build/config.yml 的 info.version（Wails 构建资产同源）。
 // 注入为编译期常量 __APP_VERSION__，前端展示版本时用它，不要硬编码。
@@ -20,6 +23,7 @@ const appVersion = (() => {
 
 export default defineConfig({
   define: {
+    __SHELF_OS__: JSON.stringify(target),
     __APP_VERSION__: JSON.stringify(appVersion),
   },
   server: {
@@ -29,6 +33,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // Only the chosen module (including its icons and copy) enters the graph.
+      "@platform": path.resolve(__dirname, `src/shelf/platform/${target}.ts`),
       "@": path.resolve(__dirname, "src"),
       "@bindings": path.resolve(__dirname, "bindings"),
     },
@@ -41,10 +47,8 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: path.resolve(__dirname, "index.html"),
-        child: path.resolve(__dirname, "child.html"),
-        systray: path.resolve(__dirname, "systray.html"),
       },
     },
   },
-  plugins: [react(), wails("./bindings")],
+  plugins: [react()],
 });
