@@ -22,7 +22,7 @@ import (
 const repoPath = "FxRayHughes/ToolShelf"
 const releaseEndpoint = "https://api.github.com/repos/" + repoPath + "/releases/latest"
 
-var appVersion = "v0.5.0" // set by build-toolshelf.py for release builds
+var appVersion = "v0.5.1" // set by build-toolshelf.py for release builds
 var afterUpdate func()
 
 func OnAppUpdated(f func()) { afterUpdate = f }

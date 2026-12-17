@@ -1,4 +1,4 @@
-# ToolShelf 0.5.0 · Windows / macOS / Linux
+# ToolShelf 0.5.1 · Windows / macOS / Linux
 
 在「设置 → 应用更新」检查 GitHub 最新正式版。可仅下载，也可确认安装新版本。下载优先使用「代理与镜像 → ToolShelf」中启用的镜像，最后回退至 GitHub。版本与 SHA-256 由 GitHub 官方 API 提供，检查与下载均继承代理设置。安装成功后等待队列完成并退出，请重新打开应用。
 
