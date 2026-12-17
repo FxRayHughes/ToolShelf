@@ -18,6 +18,7 @@ type Task struct {
 	Status   string `json:"status"`
 	Output   string `json:"output"`
 	Progress int    `json:"progress"` // -1 means the manager hasn't reported a percentage.
+	share    *ShareRequest
 }
 
 type job struct {
@@ -66,7 +67,15 @@ func (q *taskQueue) snapshot() []Task {
 }
 
 func (q *taskQueue) submit(manager, action, name, version string) (*job, error) {
+	return q.submitTask(manager, action, name, version, nil)
+}
+
+func (q *taskQueue) submitTask(manager, action, name, version string, share *ShareRequest) (*job, error) {
 	switch action {
+	case "share":
+		if share == nil {
+			return nil, errors.New("缺少来源环境")
+		}
 	case "install", "update", "remove", "use", "download", "clean":
 	default:
 		return nil, errors.New("不支持的操作")
@@ -80,7 +89,7 @@ func (q *taskQueue) submit(manager, action, name, version string) (*job, error) 
 		return nil, errors.New("应用正在退出，已停止接收任务")
 	}
 	q.next++
-	j := &job{task: Task{ID: q.next, Manager: manager, Action: action, Name: name, Version: version, Status: "queued", Progress: -1}, done: make(chan struct{})}
+	j := &job{task: Task{ID: q.next, Manager: manager, Action: action, Name: name, Version: version, Status: "queued", Progress: -1, share: share}, done: make(chan struct{})}
 	q.pending = append(q.pending, j)
 	if !q.working {
 		q.working = true

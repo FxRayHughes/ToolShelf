@@ -1,4 +1,4 @@
-# ToolShelf 0.3.0 · Windows / macOS / Linux
+# ToolShelf 0.4.0 · Windows / macOS / Linux
 
 ToolShelf 是一个跨平台桌面包管理器，支持在同一窗口管理开发工具版本和系统软件包。
 
@@ -8,7 +8,7 @@ ToolShelf 是一个跨平台桌面包管理器，支持在同一窗口管理开�
 
 | 可用平台 | 来源 |
 | --- | --- |
-| 三个平台 | mise、npm、pnpm、Bun、Cargo、.NET 全局工具、pipx、uv tool |
+| 三个平台 | mise、Go、npm、pnpm、Bun、Cargo、.NET 全局工具、pipx、uv tool |
 | Windows | Scoop、WinGet、Chocolatey |
 | macOS 和 Linux | Homebrew |
 | macOS | MacPorts、Mac App Store（mas） |
@@ -18,6 +18,12 @@ Windows 需要 WebView2。WinGet 仅列出 winget 源能匹配的软件。macOS 
 
 - mise 可切换已安装的全局版本。用 `npm:@scope/package` 或 `npm:package` 从 mise 安装独立 npm 工具。项目配置仍优先。链接到原安装的版本保留原目录。
 - npm 和 pnpm 优先通过 `mise exec` 查询及变更全局包。Scoop 显示当前用户的安装，卸载会一并删除历史版本。变更前请核对包名和来源，安装脚本可执行代码。
+
+## 全局工具与环境
+
+- 「当前全局」合并当前环境和共享目录；「其他版本」只切换浏览范围，不修改默认运行时。Go 可识别 GOBIN、GOPATH/bin 和 mise 管理的 Go 版本目录中的命令。
+- 「提取为全局工具」优先使用 mise 固定版本，后端不支持时使用对应管理器的共享目录。保留原文件，提取成功后隐藏原环境中同一工具的相同版本。由 mise 管理的工具也会在对应管理器中标注来源。
+- 详情显示支持查询的来源所提供的更新目标，实际版本以执行时为准。展开安装记录可查看其他版本和环境。
 
 ## 后台任务与设置
 

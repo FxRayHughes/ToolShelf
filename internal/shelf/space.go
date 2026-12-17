@@ -29,7 +29,7 @@ func cacheCommand(limit time.Duration, m string, args ...string) (string, error)
 }
 func (op operation) cacheCommand(limit time.Duration, m string, args ...string) (string, error) {
 	switch m {
-	case "mise", "npm", "pnpm":
+	case "mise", "npm", "pnpm", "go":
 		return op.execute(limit, m, args...)
 	}
 	return op.runExternal(limit, m, args...)
@@ -65,6 +65,9 @@ func cacheLocation(m string, cmd runner) (cacheSpec, error) {
 		}
 		s.note = "NuGet HTTP 缓存，不包含已安装包。"
 		s.clean = []string{"nuget", "locals", "http-cache", "--clear"}
+	case "go":
+		s.path, e = cmd(12*time.Second, m, "env", "GOMODCACHE")
+		s.note = "Go 模块缓存，仅统计。"
 	case "cargo":
 		root := os.Getenv("CARGO_HOME")
 		if root == "" {

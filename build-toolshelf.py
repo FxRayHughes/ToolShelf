@@ -44,7 +44,7 @@ def package(target, arch, exe):
             base = 'ToolShelf.app/Contents/'
             info = dict(CFBundleName='ToolShelf', CFBundleExecutable='ToolShelf', CFBundlePackageType='APPL',
                         CFBundleIdentifier='local.toolshelf.desktop', CFBundleIconFile='ToolShelf.icns',
-                        CFBundleShortVersionString='0.3.0', CFBundleVersion='3', NSHighResolutionCapable=True)
+                        CFBundleShortVersionString='0.4.0', CFBundleVersion='4', NSHighResolutionCapable=True)
             add(base + 'Info.plist', plistlib.dumps(info))
             png = Path('frontend/public/toolshelf.png').read_bytes()
             add(base + 'Resources/ToolShelf.icns', struct.pack('>4sI4sI', b'icns', len(png)+16, b'ic09', len(png)+8) + png)

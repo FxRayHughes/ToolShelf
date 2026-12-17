@@ -17,6 +17,9 @@ const common: Source[] = [
 ]
 export const defaults = common.map(m => m.id)
 const optional: Source[] = [
+  { id: 'go', title: 'Go', icon: IconBrandGolang, color: '#008aa6', sample: 'github.com/wailsapp/wails/v3/cmd/wails3', versioned: true,
+    install: ['安装到当前 Go 环境。请输入完整命令包路径，版本号可填 v1.2.3。', 'Install into the current Go environment. Enter a full command package path and optionally a version like v1.2.3.'],
+    remove: ['仅移除当前 Go 环境中的该可执行文件，不影响其他环境和模块缓存。', 'Remove only this executable from the current Go environment. Other environments and the module cache are unchanged.'] },
   { id: 'cargo', title: 'Cargo', icon: IconBrandRust, color: '#9c4620', sample: 'ripgrep' },
   { id: 'dotnet', title: '.NET', icon: IconCode, color: '#6638aa', sample: 'dotnet-ef' },
   { id: 'pipx', title: 'pipx', icon: IconBrandPython, color: '#37739b', sample: 'black' },
@@ -30,7 +33,7 @@ export const info = (manager: Manager) => registry.get(manager)!
 
 const brands: Record<string, [typeof IconPackage, string]> = {
   java: [IconCoffee, '#d65a23'], maven: [IconCoffee, '#ad3868'],
-  python: [IconBrandPython, '#2e72a7'], node: [IconBrandNodejs, '#31814b'], go: [IconBrandGolang, '#008aa6'],
+  python: [IconBrandPython, '#2e72a7'], node: [IconBrandNodejs, '#31814b'],
   rust: [IconBrandRust, '#9c4620'], zig: [IconCode, '#b06e00'], gh: [IconBrandGithub, '#222837'],
   glab: [IconBrandGitlab, '#e85e25'], git: [IconBrandGit, '#d94528'], 'vscode-cli': [IconBrandVscode, '#147ac4'],
   codex: [IconBrandOpenai, '#23574b'], claude: [IconSparkles, '#c6643c'], 'claude-code': [IconSparkles, '#c6643c'],

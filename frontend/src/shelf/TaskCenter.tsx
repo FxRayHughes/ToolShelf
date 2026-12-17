@@ -60,6 +60,7 @@ export default function TaskCenter() {
     done: t('已完成', 'Completed'), error: t('失败', 'Failed'),
   }
   const verbs = {
+    share: t('提取为全局工具', 'Share globally'),
     install: t('安装', 'Install'), use: t('设为全局', 'Set global'),
     update: t('更新', 'Update'), remove: t('移除', 'Remove'),
     download: t('下载', 'Download'), clean: t('清理', 'Clean up'),
@@ -89,7 +90,7 @@ export default function TaskCenter() {
         setItems([...rows.filter(pending), ...rows.filter(item => !pending(item)).reverse()])
         setError('')
         if (finished.length) window.dispatchEvent(new CustomEvent('toolshelf:finished', {detail: finished}))
-        if (rows.some(pending)) delay = opened.current ? 450 : 1000
+        if (rows.some(pending)) delay = rows.some(item => pending(item) && item.action === 'share') ? 200 : opened.current ? 450 : 1000
       } catch (reason) {
         if (!disposed) setError(String(reason))
         delay = 5000

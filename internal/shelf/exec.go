@@ -3,6 +3,7 @@ package shelf
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -26,8 +27,9 @@ func (b *capture) Write(p []byte) (int, error) {
 }
 
 type operation struct {
-	ctx    context.Context
-	report func(int)
+	ctx          context.Context
+	report       func(int)
+	nodeOutdated bool
 }
 
 var idle = operation{ctx: context.Background()}
@@ -39,9 +41,12 @@ func (op operation) execute(limit time.Duration, manager string, args ...string)
 	switch manager {
 	case "mise":
 		return op.runExternal(limit, "mise", args...)
-	case "npm", "pnpm":
+	case "go", "npm", "pnpm":
 		if hasProgram("mise") {
 			return op.runExternal(limit, "mise", append([]string{"exec", "--", manager}, args...)...)
+		}
+		if manager == "go" {
+			return op.runExternal(limit, manager, args...)
 		}
 		return op.nativeNode(limit, manager, args...)
 	default:
@@ -71,7 +76,7 @@ func (op operation) runExternal(limit time.Duration, program string, args ...str
 		cmd.Dir = home
 		cmd.Env = append(os.Environ(), "NO_COLOR=1", "MISE_COLOR=0", "npm_config_color=false", "npm_config_update_notifier=false", "GIT_TERMINAL_PROMPT=0")
 		if program == "mise" && len(args) > 0 && args[0] == "exec" {
-			cmd.Env = append(cmd.Env, "MISE_AUTO_INSTALL=0", "MISE_NOT_FOUND_AUTO_INSTALL=0")
+			cmd.Env = append(cmd.Env, "MISE_AUTO_INSTALL=0", "MISE_NOT_FOUND_AUTO_INSTALL=0", "MISE_EXEC_AUTO_INSTALL=0")
 		}
 		configureProcess(cmd)
 		cmd.Env = append(cmd.Env, option.env...)
@@ -88,6 +93,11 @@ func (op operation) runExternal(limit time.Duration, program string, args ...str
 			return "", fmt.Errorf("%s 操作超时（%s），请刷新并核对状态", program, limit)
 		}
 		text := strings.TrimSpace(out.String())
+		// npm and pnpm use exit 1 for a successful check with outdated packages.
+		var exit *exec.ExitError
+		if op.nodeOutdated && errors.As(err, &exit) && exit.ExitCode() == 1 && out.Len() < out.max && json.Valid(out.Bytes()) {
+			return text, nil
+		}
 		if err != nil {
 			msg := strings.TrimSpace(stderr.String())
 			if msg == "" {

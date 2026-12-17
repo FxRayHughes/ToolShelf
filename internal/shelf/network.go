@@ -67,7 +67,7 @@ func validateAddress(raw string, proxy bool) error {
 func networkSource(id string) (networkSpec, bool) {
 	s := networkSpec{proxyHint: "HTTP_PROXY / HTTPS_PROXY"}
 	switch id {
-	case defaultProxyID:
+	case defaultProxyID, "go":
 		// This entry holds only a proxy. Mirror formats differ between sources.
 	case "npm", "pnpm", "bun":
 		s.mirrorHint = "npm registry"

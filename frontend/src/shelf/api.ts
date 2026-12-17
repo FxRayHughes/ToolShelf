@@ -1,9 +1,9 @@
 import { Call } from '@wailsio/runtime';
 
-export type Manager = 'mise' | 'npm' | 'pnpm' | 'cargo' | 'dotnet' | 'pipx' | 'uv' | 'bun'
+export type Manager = 'mise' | 'npm' | 'pnpm' | 'go' | 'cargo' | 'dotnet' | 'pipx' | 'uv' | 'bun'
   | 'scoop' | 'winget' | 'choco' | 'brew' | 'port' | 'mas'
   | 'apt' | 'dnf' | 'pacman' | 'snap' | 'flatpak' | 'zypper' | 'apk';
-export type Action = 'install' | 'use' | 'update' | 'remove' | 'download' | 'clean';
+export type Action = 'install' | 'use' | 'update' | 'remove' | 'download' | 'clean' | 'share';
 export interface Task {
   id: number;
   manager: Manager;
@@ -20,9 +20,22 @@ export interface Item {
   path: string;
   active: boolean;
   linked: boolean;
+  command?: string;
+  goEnv?: string;
+  shared?: boolean;
 }
 
 const service = 'foundation/internal/shelf.Service';
+
+export type ShareRequest = { manager: Manager; name: string; version: string; tool: string; environment: string }
+export type SharePlan = { target: string; onPath: boolean; shared: boolean; mise: boolean }
+export function previewShare(request: ShareRequest): Promise<SharePlan> {
+  return Call.ByName(`${service}.PreviewShare`, { ...request, target: '' })
+}
+export async function enqueueShare(request: ShareRequest, target: string) {
+  const id = await Call.ByName(`${service}.EnqueueShare`, { ...request, target })
+  window.dispatchEvent(new CustomEvent('toolshelf:queued', { detail: id }))
+}
 
 export async function managers(): Promise<string[]> {
   return (await Call.ByName(`${service}.Managers`)) ?? [];
@@ -30,6 +43,15 @@ export async function managers(): Promise<string[]> {
 
 export async function list(manager: Manager): Promise<Item[]> {
   return (await Call.ByName(`${service}.List`, manager)) ?? [];
+}
+
+export async function environmentList(manager: Manager, tool: string, version: string): Promise<Item[]> {
+  return (await Call.ByName(`${service}.EnvironmentList`, manager, tool, version)) ?? []
+}
+
+export type Updates = Record<string, { current: string; latest: string }>
+export function updates(manager: Manager): Promise<Updates> {
+  return Call.ByName(`${service}.Updates`, manager)
 }
 
 export async function enqueue(manager: Manager, action: Action, name: string, version: string): Promise<number> {

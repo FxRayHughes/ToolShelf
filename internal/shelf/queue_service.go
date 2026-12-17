@@ -24,6 +24,8 @@ func performTask(ctx context.Context, t Task, report func(int)) (string, error) 
 	op := operation{ctx: ctx, report: report}
 	check := operation{ctx: ctx}
 	switch t.Action {
+	case "share":
+		return op.shareTool(*t.share)
 	case "download":
 		return op.download(t.Manager, t.Name, t.Version)
 	case "clean":

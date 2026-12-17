@@ -3,6 +3,7 @@ package shelf
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -97,11 +98,12 @@ func TestNodeLists(t *testing.T) {
 }
 
 func TestReferences(t *testing.T) {
+	root := filepath.ToSlash(t.TempDir())
 	cmd := func(_ time.Duration, m string, args ...string) (string, error) {
 		if m == "mise" {
-			return `{"bun":[{"version":"1.0","install_path":"D:/example-tools/bun","symlinked_to":"D:/example-node/bun/bin"}]}`, nil
+			return `{"bun":[{"version":"1.0","install_path":"` + root + `/example-tools/bun","symlinked_to":"` + root + `/example-node/bun/bin"}]}`, nil
 		}
-		return `{"dependencies":{"bun":{"version":"1.0","path":"D:/example-node/bun"},"bu":{"version":"1.0","path":"D:/example-node/bu"}}}`, nil
+		return `{"dependencies":{"bun":{"version":"1.0","path":"` + root + `/example-node/bun"},"bu":{"version":"1.0","path":"` + root + `/example-node/bu"}}}`, nil
 	}
 	rows, err := inventory("npm", cmd)
 	if err != nil || len(rows) != 2 || rows[0].Linked || !rows[1].Linked {

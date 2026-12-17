@@ -16,12 +16,18 @@ type Item struct {
 	Path    string `json:"path"`
 	Active  bool   `json:"active"`
 	Linked  bool   `json:"linked"`
+	Command string `json:"command,omitempty"`
+	GoEnv   string `json:"goEnv,omitempty"`
+	module  string
 }
 
 type Service struct{}
 
 func (Service) Managers() []string {
 	ids := append([]string{"mise", "npm", "pnpm"}, platformManagers()...)
+	if hasProgram("go") || hasProgram("mise") && miseHasGo() {
+		ids = append(ids, "go")
+	}
 	return append(ids, extraManagers()...)
 }
 
@@ -76,6 +82,9 @@ func run(manager, action, name, version string, list listFunc, exec runner) (str
 	return idle.run(manager, action, name, version, list, exec)
 }
 func (op operation) run(manager, action, name, version string, list listFunc, exec runner) (string, error) {
+	if manager == "go" {
+		return runGoTool(action, name, version, exec)
+	}
 	if isExtra(manager) {
 		return op.extraRun(manager, action, name, version)
 	}

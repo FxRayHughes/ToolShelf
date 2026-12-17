@@ -33,7 +33,11 @@ func TestSpaceBounds(t *testing.T) {
 	}
 }
 func TestSpaceMaintenance(t *testing.T) {
-	home := t.TempDir()
+	// macOS temporary paths can start with /var, a symlink to /private/var.
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	t.Setenv("USERPROFILE", home)
 	t.Setenv("HOME", home)
 	dir := filepath.Join(home, ".npm", "_cacache")

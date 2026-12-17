@@ -20,11 +20,11 @@ func guiPath() string {
 	dirs := filepath.SplitList(os.Getenv("PATH"))
 	home, _ := os.UserHomeDir()
 	if home != "" {
-		for _, p := range []string{".local/bin", ".local/share/pnpm", "Library/pnpm", ".cargo/bin", ".bun/bin", "go/bin", ".local/share/mise/shims"} {
+		for _, p := range []string{".local/bin", ".local/share/pnpm", ".local/share/pnpm/bin", "Library/pnpm", "Library/pnpm/bin", ".cargo/bin", ".bun/bin", "go/bin", ".local/share/mise/shims"} {
 			dirs = append(dirs, filepath.Join(home, p))
 		}
 	}
-	dirs = append(dirs, "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/home/linuxbrew/.linuxbrew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin")
+	dirs = append(dirs, "/opt/homebrew/bin", "/usr/local/bin", "/usr/local/go/bin", "/opt/local/bin", "/home/linuxbrew/.linuxbrew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin")
 	return strings.Join(dirs, ":")
 }
 func findProgram(name string) (string, error) {

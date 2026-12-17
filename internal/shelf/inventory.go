@@ -20,6 +20,8 @@ func inventory(manager string, cmd runner) ([]Item, error) {
 	var rows []Item
 	var err error
 	switch manager {
+	case "go":
+		return goTools(cmd)
 	case "mise":
 		rows, err = miseItems(cmd)
 	case "npm", "pnpm":
