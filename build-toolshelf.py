@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import plistlib
+import re
 import shutil
 import struct
 import subprocess
@@ -11,6 +12,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 BIN = ROOT / 'bin'
+VERSION = re.search(r'^  version: "(\d+\.\d+\.\d+)"', Path('build/config.yml').read_text(encoding='utf8'), re.M)[1]
 PLATFORMS = ('darwin', 'linux', 'windows')
 ARCHES = ('amd64', 'arm64')
 MARKERS = {'windows': ['WinGet', 'Chocolatey', 'Scoop'], 'darwin': ['MacPorts', 'App Store'],
@@ -44,7 +46,7 @@ def package(target, arch, exe):
             base = 'ToolShelf.app/Contents/'
             info = dict(CFBundleName='ToolShelf', CFBundleExecutable='ToolShelf', CFBundlePackageType='APPL',
                         CFBundleIdentifier='local.toolshelf.desktop', CFBundleIconFile='ToolShelf.icns',
-                        CFBundleShortVersionString='0.4.0', CFBundleVersion='4', NSHighResolutionCapable=True)
+                        CFBundleShortVersionString=VERSION, CFBundleVersion=VERSION, NSHighResolutionCapable=True)
             add(base + 'Info.plist', plistlib.dumps(info))
             png = Path('frontend/public/toolshelf.png').read_bytes()
             add(base + 'Resources/ToolShelf.icns', struct.pack('>4sI4sI', b'icns', len(png)+16, b'ic09', len(png)+8) + png)
@@ -58,7 +60,7 @@ def build(target, arch):
     out = BIN / f'{target}-{arch}'
     out.mkdir(exist_ok=True, parents=True)
     tags = 'production,purego'
-    flags = '-s -w'
+    flags = f'-s -w -X foundation/internal/shelf.appVersion=v{VERSION}'
     exe = out / 'ToolShelf'
     if target == 'windows':
         tags = 'production'
@@ -70,7 +72,7 @@ def build(target, arch):
     env = dict(os.environ, GOOS=target, GOARCH=arch, CGO_ENABLED='0')
     run('go', 'build', '-trimpath', '-tags', tags, '-ldflags', flags, '-o', exe, '.', env=env)
     package(target, arch, exe)
-    if target == 'windows' and arch == 'amd64':
+    if target == 'windows' and arch == 'amd64' and not os.getenv('TOOLSHELF_SKIP_LOCAL_COPY'):
         try:
             shutil.copyfile(exe, BIN / exe.name)
         except PermissionError:

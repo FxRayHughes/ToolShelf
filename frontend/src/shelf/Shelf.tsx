@@ -208,7 +208,7 @@ export default function Shelf() {
     }
     let refreshTimer = 0
     const finished = (event: Event) => {
-      const changes: Task[] = (event as CustomEvent<Task[]>).detail
+      const changes = (event as CustomEvent<Task[]>).detail.filter((item): item is Task & {manager: Manager} => item.manager !== 'toolshelf')
       const shared = changes.filter(item => item.action === 'share' && item.status === 'done')
       if (shared.length) new Set<Manager>(['mise', ...shared.map(item => item.manager)]).forEach(reloadSource)
       if (!changes.some(item => !['share','download','clean'].includes(item.action))) return

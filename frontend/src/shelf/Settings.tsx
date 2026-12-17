@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Call } from '@wailsio/runtime'
-import { IconSettings, IconX, IconPalette, IconAdjustments, IconDatabase, IconRefresh, IconCheck, IconWorld } from '@tabler/icons-react'
+import { IconSettings, IconX, IconPalette, IconAdjustments, IconDatabase, IconRefresh, IconCheck, IconWorld, IconCloudDownload } from '@tabler/icons-react'
+import AppUpdate from './AppUpdate'
 import Network from './Network'
 import { enqueue, managers, type Manager, type Task } from './api'
 import { info, available } from './marks'
@@ -90,7 +91,7 @@ function PreferencesDialog({ close }:{close:()=>void}) {
   }
   const dialog=useRef<HTMLDialogElement>(null)
   useEffect(()=>{const el=dialog.current!;el.showModal();return ()=>el.close()},[])
-  const sections=[t('外观与语言','Appearance'),t('功能设置','Features'),t('空间管理','Storage'),t('代理与镜像','Proxy & mirrors')]
+  const sections=[t('外观与语言','Appearance'),t('功能设置','Features'),t('空间管理','Storage'),t('代理与镜像','Proxy & mirrors'),t('应用更新','App updates')]
   const layouts: [Preferences['layout'],string][]=[['normal',t('标准','Standard')],['compact',t('紧凑','Compact')],['wide',t('加宽列表','Wide list')]]
   return <dialog className="ts-prefs" ref={dialog} aria-labelledby="prefs-title" onCancel={e=>{e.preventDefault();if(discard)setDiscard(false);else requestClose()}}>
     <header><h2 id="prefs-title">{t('设置','Settings')}</h2>
@@ -100,7 +101,7 @@ function PreferencesDialog({ close }:{close:()=>void}) {
         <button className="destructive" onClick={close}>{t('放弃','Discard')}</button>
       </div> : <button disabled={networkState==='saving'} className="ts-icon" aria-label={t('关闭','Close')} onClick={requestClose}><IconX/></button>}</header>
     <div className="prefs-body" inert={discard}>
-      <div className="prefs-tabs">{[IconPalette,IconAdjustments,IconDatabase,IconWorld].map((Icon,i)=><button key={i} aria-pressed={page===i} onClick={()=>setPage(i)}><Icon/>{sections[i]}</button>)}
+      <div className="prefs-tabs">{[IconPalette,IconAdjustments,IconDatabase,IconWorld,IconCloudDownload].map((Icon,i)=><button key={i} aria-pressed={page===i} onClick={()=>setPage(i)}><Icon/>{sections[i]}</button>)}
         <small>ToolShelf · {__APP_VERSION__}</small></div>
       <div className="prefs-content" key={page} hidden={page===3}>
         {!saved && <p role="alert">{t('无法写入本地存储，更改仅本次生效。','Local storage unavailable. Changes apply to this session only.')}</p>}
@@ -128,6 +129,7 @@ function PreferencesDialog({ close }:{close:()=>void}) {
           <label className="prefs-row">{t('每页软件包数量','Packages per page')}<select value={pageSize} onChange={e=>changeSettings({pageSize:Number(e.target.value)})}>{sizes.map(n=><option key={n}>{n}</option>)}</select></label>
         </>}
         {page===2 && <Storage/>}
+        {page===4 && <AppUpdate networkReady={networkState==='ready'} close={requestClose}/>}
       </div>
       <div className="prefs-content" hidden={page!==3}><Network visible={page===3} onState={setNetworkState}/></div>
     </div>

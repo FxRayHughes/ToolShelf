@@ -6,7 +6,7 @@ export type Manager = 'mise' | 'npm' | 'pnpm' | 'go' | 'cargo' | 'dotnet' | 'pip
 export type Action = 'install' | 'use' | 'update' | 'remove' | 'download' | 'clean' | 'share';
 export interface Task {
   id: number;
-  manager: Manager;
+  manager: Manager | 'toolshelf';
   action: Action;
   name: string;
   version: string;
@@ -26,6 +26,23 @@ export interface Item {
 }
 
 const service = 'foundation/internal/shelf.Service';
+
+export interface AppRelease {
+  current: string;
+  latest: string;
+  available: boolean;
+  notes: string;
+  size: number;
+  asset: string;
+}
+export function checkAppUpdate(): Promise<AppRelease> {
+  return Call.ByName(`${service}.CheckAppUpdate`)
+}
+export async function queueAppUpdate(tag: string, install: boolean): Promise<number> {
+  const id: number = await Call.ByName(`${service}.QueueAppUpdate`, tag, install)
+  window.dispatchEvent(new CustomEvent('toolshelf:queued', { detail: id }))
+  return id
+}
 
 export type ShareRequest = { manager: Manager; name: string; version: string; tool: string; environment: string }
 export type SharePlan = { target: string; onPath: boolean; shared: boolean; mise: boolean }

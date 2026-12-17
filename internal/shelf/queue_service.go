@@ -22,6 +22,9 @@ func (Service) Cancel(id int, expectedStatus string) error { return jobs.cancel(
 
 func performTask(ctx context.Context, t Task, report func(int)) (string, error) {
 	op := operation{ctx: ctx, report: report}
+	if t.Manager == "toolshelf" && t.Name == "ToolShelf" && (t.Action == "update" || t.Action == "download") {
+		return op.updateApp(t.Version, t.Action == "update")
+	}
 	check := operation{ctx: ctx}
 	switch t.Action {
 	case "share":

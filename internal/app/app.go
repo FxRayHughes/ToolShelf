@@ -39,6 +39,7 @@ func Run(assets embed.FS, icon []byte) error {
 		OnShutdown: func() { <-shelf.Drain() },
 	})
 	window = app.Window.NewWithOptions(windowOptions())
+	shelf.OnAppUpdated(func() { go func() { <-shelf.Drain(); app.Quit() }() })
 	window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		if !shouldQuit() {
 			event.Cancel()

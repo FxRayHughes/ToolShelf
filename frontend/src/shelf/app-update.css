@@ -1,0 +1,8 @@
+.ts-prefs .prefs-app-update {display:grid; gap:12px; grid-template-columns:minmax(0,1fr)}
+.prefs-app-update [role=alert] {color:var(--fd-danger); user-select:text}
+.prefs-release {border-top:1px solid var(--line); padding-top:16px; overflow-wrap:anywhere}
+.prefs-release [role=status] {color:var(--accent)}
+.prefs-update-actions {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.prefs-update-confirm {padding:10px 14px;background:var(--panel);border-radius:9px;margin:12px 0}
+.prefs-update-confirm .prefs-update-actions {margin:8px 0 0;justify-content:flex-end}
+.prefs-content .prefs-release-notes {white-space:pre-wrap;user-select:text;color:var(--ink);line-height:1.7}

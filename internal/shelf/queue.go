@@ -88,6 +88,13 @@ func (q *taskQueue) submitTask(manager, action, name, version string, share *Sha
 	if q.shutdown != nil {
 		return nil, errors.New("应用正在退出，已停止接收任务")
 	}
+	if manager == "toolshelf" {
+		for _, pending := range q.pending {
+			if pending.task.Manager == manager {
+				return nil, errors.New("应用更新已在队列中 / App update already queued")
+			}
+		}
+	}
 	q.next++
 	j := &job{task: Task{ID: q.next, Manager: manager, Action: action, Name: name, Version: version, Status: "queued", Progress: -1, share: share}, done: make(chan struct{})}
 	q.pending = append(q.pending, j)

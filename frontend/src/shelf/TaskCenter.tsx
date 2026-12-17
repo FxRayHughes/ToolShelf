@@ -106,12 +106,15 @@ export default function TaskCenter() {
     }
     window.addEventListener('toolshelf:queued', wake)
     window.addEventListener('toolshelf:tasks', wake)
+    const showTasks = () => setOpen(true)
+    window.addEventListener('toolshelf:show-tasks', showTasks)
     void poll()
     return () => {
       disposed = true
       clearTimeout(timer)
       window.removeEventListener('toolshelf:queued', wake)
       window.removeEventListener('toolshelf:tasks', wake)
+      window.removeEventListener('toolshelf:show-tasks', showTasks)
     }
   }, [])
   useEffect(() => {
@@ -151,7 +154,7 @@ export default function TaskCenter() {
         <summary data-state={item.status}>
           {item.status === 'running' || item.status === 'stopping' ? <IconLoader2 className="ts-spin" /> : item.status === 'queued' ? <IconClock /> : item.status === 'done' ? <IconCircleCheck /> : item.status === 'cancelled' ? <IconBan /> : <IconAlertTriangle />}
           <div className="ts-grow"><strong>{verbs[item.action]} {item.name}</strong>
-            <small>#{item.id} · {info(item.manager)?.title ?? item.manager} {item.version}</small></div>
+            <small>#{item.id} · {item.manager === 'toolshelf' ? t('应用更新','App updates') : info(item.manager)?.title ?? item.manager} {item.version}</small></div>
           <span>{status[item.status]}</span>
         </summary>
         <pre tabIndex={0}>{item.output || (pending(item) ? t('正在等待输出…', 'Waiting for output…') : t('没有命令输出', 'No output'))}</pre>

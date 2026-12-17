@@ -12,7 +12,7 @@ type Options = {
   proxyEnabled: boolean; mirrorEnabled: boolean
 }
 type Edit = Pick<Options, 'proxy' | 'mirrors'>
-type Scope = Manager | 'default'
+type Scope = Manager | 'default' | 'toolshelf'
 const service = 'foundation/internal/shelf.Service'
 function valid(text: string) {
   const value = text.trim()
@@ -49,7 +49,7 @@ export default function Network({ visible, onState }: {
         const [ids, defaults] = await Promise.all([managers(), Call.ByName(`${service}.Network`, 'default')])
         if (!stale) {
           setSaved({ default: defaults })
-          setSources(['default', ...available(ids)])
+          setSources(['default', 'toolshelf', ...available(ids)])
           setId('default')
         }
         return
@@ -68,7 +68,7 @@ export default function Network({ visible, onState }: {
   }
   const validProxy = valid(values?.proxy || '') && !values?.proxy.trim().replace(/^https?:\/\//i, '').replace(/\/$/,'').includes('/')
   const addresses = values?.mirrors.map(m => m.url.trim().replace(/\/+$/,'')) ?? []
-  const validMirror = (m:Mirror,i:number) => !!m.url.trim() && valid(m.url) && addresses.indexOf(addresses[i]!)===i && (id!=='cargo'||m.url.trim().startsWith('https://'))
+  const validMirror = (m:Mirror,i:number) => !!m.url.trim() && valid(m.url) && addresses.indexOf(addresses[i]!)===i && ((id!=='cargo' && id!=='toolshelf')||m.url.trim().startsWith('https://'))
   const validDraft = values && validProxy && values.mirrors.every(validMirror)
   function move(i:number, dest:number) {
     if (!values || dest<0 || dest>=values.mirrors.length) return
@@ -92,7 +92,7 @@ export default function Network({ visible, onState }: {
       <h3>{t('代理与镜像','Proxy & mirrors')}</h3>
       {id && <select aria-label={t('包管理器','Package manager')} disabled={saving} value={id} onChange={e => {
         setError(''); setSuccess(false); setId(e.target.value as Scope)
-      }}>{sources.map(m => <option value={m} key={m}>{m === 'default' ? t('默认代理', 'Default proxy') : info(m).title}{dirty(m) ? ' •' : ''}</option>)}</select>}
+      }}>{sources.map(m => <option value={m} key={m}>{m === 'default' ? t('默认代理', 'Default proxy') : m === 'toolshelf' ? t('ToolShelf 应用更新', 'ToolShelf updates') : info(m).title}{dirty(m) ? ' •' : ''}</option>)}</select>}
     </div>
     <p>{isDefault
       ? t('未设独立代理时，ToolShelf 会向命令传入默认代理。留空沿用原网络设置。系统服务和提权命令可能忽略代理。','ToolShelf passes this proxy to commands without a custom proxy. Leave blank to keep existing settings. System services and elevated commands may ignore it.')
@@ -108,6 +108,7 @@ export default function Network({ visible, onState }: {
       {!isDefault && (base.mirrorEnabled ? <>
         <div className="prefs-row"><b>{t('镜像优先级','Mirror priority')}</b><button type="button" disabled={saving || values.mirrors.length>=20} onClick={()=>edit({...values,mirrors:[...values.mirrors,{url:'',enabled:true}]})}>{t('添加镜像','Add mirror')}</button></div>
         <small>{base.mirrorHint} · {t('按顺序尝试已启用的镜像，最后回退到官方或原始源。','Try enabled mirrors in order, then the official or original source.')}</small>
+        {id === 'toolshelf' && <p>{t('更新包镜像仅支持 HTTPS 前缀，例如 https://gh-proxy.com/。只添加你信任的镜像。','Update mirrors require an HTTPS prefix, for example https://gh-proxy.com/. Only add trusted mirrors.')}</p>}
         {values.mirrors.map((m,i)=>{
           const update = (patch: Partial<Mirror>)=>edit({...values,mirrors:values.mirrors.map((item,j)=>i===j?{...item,...patch}:item)})
           return <div key={i} className="network-mirror">

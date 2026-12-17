@@ -67,6 +67,8 @@ func validateAddress(raw string, proxy bool) error {
 func networkSource(id string) (networkSpec, bool) {
 	s := networkSpec{proxyHint: "HTTP_PROXY / HTTPS_PROXY"}
 	switch id {
+	case "toolshelf":
+		s.mirrorHint = "GitHub Releases · HTTPS"
 	case defaultProxyID, "go":
 		// This entry holds only a proxy. Mirror formats differ between sources.
 	case "npm", "pnpm", "bun":
@@ -86,6 +88,8 @@ func networkSource(id string) (networkSpec, bool) {
 }
 func mirrorDefaults(id string) ([]Mirror, string) {
 	switch id {
+	case "toolshelf":
+		return []Mirror{{"https://gh-proxy.com/", true}, {"https://gh-proxy.org/", true}}, "https://github.com/"
 	case "npm", "pnpm", "bun", "mise":
 		return []Mirror{{"https://registry.npmmirror.com", true}, {"https://mirrors.cloud.tencent.com/npm/", true}, {"https://mirrors.huaweicloud.com/repository/npm/", true}}, "https://registry.npmjs.org/"
 	case "uv", "pipx":
@@ -158,6 +162,9 @@ func networkView(id string, n NetworkConfig) (NetworkView, error) {
 	}
 	seen := map[string]bool{}
 	for _, m := range n.Mirrors {
+		if id == "toolshelf" && !strings.HasPrefix(m.URL, "https://") {
+			return NetworkView{}, errors.New("GitHub mirrors require HTTPS")
+		}
 		key := strings.TrimRight(m.URL, "/")
 		if key == "" || seen[key] {
 			return NetworkView{}, errors.New("镜像地址为空或重复 / Empty or duplicate URL")
