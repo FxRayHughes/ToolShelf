@@ -1,6 +1,28 @@
 package shelf
 
-import "path/filepath"
+import (
+	"context"
+	"encoding/json"
+	"os/exec"
+	"path/filepath"
+	"time"
+)
+
+// The flag appears in help even when disabled by Windows policy. In that case
+// keep the inherited proxy environment without adding the gated flag.
+func winGetProxyAllowed() bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "winget.exe", "settings", "export")
+	configureProcess(cmd)
+	raw, err := cmd.Output()
+	var settings struct {
+		AdminSettings struct{ ProxyCommandLineOptions bool }
+	}
+	return err == nil && json.Unmarshal(raw, &settings) == nil && settings.AdminSettings.ProxyCommandLineOptions
+}
+
+var checkWinGetProxy = winGetProxyAllowed
 
 func platformMirrorDefaults(id string) ([]Mirror, string) {
 	if id == "choco" {
@@ -12,11 +34,8 @@ func platformNetwork(id string) (networkSpec, bool) {
 	switch id {
 	case "winget":
 		return networkSpec{proxyHint: "WinGet --proxy", apply: func(program string, args []string, n NetworkConfig) ([]string, []string, error) {
-			// `winget --proxy` is a top-level setting that applies to every
-			// invocation. It is not an export option and causes the installed
-			// inventory query to fail before WinGet processes export.
 			if n.Proxy != "" && filepath.Base(program) == "winget.exe" && len(args) > 0 &&
-				(args[0] == "install" || args[0] == "upgrade" || args[0] == "download" || args[0] == "search" || args[0] == "show") {
+				(args[0] == "install" || args[0] == "upgrade" || args[0] == "download" || args[0] == "search" || args[0] == "show") && checkWinGetProxy() {
 				args = append(args, "--proxy", n.Proxy)
 			}
 			return args, nil, nil

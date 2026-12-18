@@ -46,16 +46,7 @@ func inventory(manager string, cmd runner) ([]Item, error) {
 			return nil, fmt.Errorf("无法检查 mise 链接：%w", e)
 		}
 		for i, item := range rows {
-			if manager == "npm" && (item.Name == "npm" || item.Name == "pnpm") {
-				rows[i].Linked = true
-			}
-			root := item.Path
-			for _, ref := range refs {
-				if ref.Linked && (contains(root, ref.Path) || platformReference(manager, item, ref)) {
-					rows[i].Linked = true
-					break
-				}
-			}
+			rows[i] = markReferences(manager, item, refs)
 		}
 	}
 	if rows == nil {
@@ -69,6 +60,30 @@ func inventory(manager string, cmd runner) ([]Item, error) {
 		return a.Active && !b.Active
 	})
 	return rows, nil
+}
+
+// Referencing an installation through mise does not transfer ownership to
+// mise. Block removal, but let the original Windows installer upgrade in place
+// or let Scoop add a new version while retaining its previous directory.
+func markReferences(manager string, item Item, refs []Item) Item {
+	if manager == "npm" && (item.Name == "npm" || item.Name == "pnpm") {
+		item.Linked = true
+	}
+	external := item.Linked
+	for _, ref := range refs {
+		if !ref.Linked {
+			continue
+		}
+		direct := contains(item.Path, ref.Path)
+		if !direct && !platformReference(manager, item, ref) {
+			continue
+		}
+		item.Linked = true
+		item.Referenced = true
+		item.Pinned = item.Pinned || (direct && ref.Active)
+		item.OwnerUpdate = !external && item.Active && (manager == "scoop" || manager == "winget")
+	}
+	return item
 }
 
 func link(path string) bool {

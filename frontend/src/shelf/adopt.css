@@ -1,0 +1,16 @@
+.ts-dialog.ts-adopt {width:min(560px,92vw);scrollbar-width:thin;padding:23px}
+.ts-adopt .adopt-actions,.ts-adopt .adopt-summary,.ts-adopt .adopt-path {display:flex;align-items:center;gap:8px;min-width:0}
+.ts-adopt .adopt-path input {flex:1;min-width:0}
+.ts-adopt .adopt-actions {flex-wrap:wrap;justify-content:flex-end}
+.ts-adopt .adopt-actions button {font-size:12px;padding:6px 9px}
+.ts-adopt .adopt-card {border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--panel)}
+.ts-adopt .adopt-card[data-highlight=true]{border-color:var(--accent)}
+.ts-adopt .adopt-summary {gap:12px}
+.ts-adopt .adopt-summary>div {min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
+.ts-adopt .adopt-summary small,.ts-adopt .adopt-summary code {color:var(--mute);font-size:12px}
+.ts-adopt .adopt-card>code {display:block;background:var(--surface);padding:7px 10px;border-radius:6px;margin-top:10px}
+.ts-adopt .adopt-card>.adopt-actions,.ts-adopt .adopt-card,.ts-app .ts-adopt p {margin-top:12px}
+.ts-app .ts-adopt .ts-error {color:var(--fd-danger);background:var(--surface);border:1px solid currentColor;overflow-wrap:anywhere;user-select:text}
+.ts-adopt .adopt-ack {grid-template-columns:16px 1fr;margin-top:15px;align-items:start;cursor:pointer}
+.ts-adopt .adopt-ack input {accent-color:var(--accent);margin-top:3px}
+.ts-adopt footer {flex-wrap:wrap}

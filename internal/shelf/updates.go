@@ -34,7 +34,7 @@ func checkUpdates(manager string, cmd runner) (map[string]Update, error) {
 	case "brew":
 		args = []string{"outdated", "--json=v2"}
 	default:
-		return nil, errors.New("该来源不支持预览更新版本")
+		return platformUpdates(manager, cmd)
 	}
 	raw, err := cmd(45*time.Second, manager, args...)
 	if err != nil {

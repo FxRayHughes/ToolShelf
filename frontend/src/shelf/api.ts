@@ -3,7 +3,7 @@ import { Call } from '@wailsio/runtime';
 export type Manager = 'mise' | 'npm' | 'pnpm' | 'go' | 'cargo' | 'dotnet' | 'pipx' | 'uv' | 'bun'
   | 'scoop' | 'winget' | 'choco' | 'brew' | 'port' | 'mas'
   | 'apt' | 'dnf' | 'pacman' | 'snap' | 'flatpak' | 'zypper' | 'apk';
-export type Action = 'install' | 'use' | 'update' | 'remove' | 'download' | 'clean' | 'share';
+export type Action = 'install' | 'use' | 'update' | 'remove' | 'download' | 'clean' | 'share' | 'takeover' | 'relocate';
 export interface Task {
   id: number;
   manager: Manager | 'toolshelf';
@@ -16,6 +16,10 @@ export interface Task {
 }
 export interface Item {
   name: string;
+  group?: string;
+  referenced?: boolean;
+  ownerUpdate?: boolean;
+  pinned?: boolean;
   version: string;
   path: string;
   active: boolean;
@@ -26,6 +30,43 @@ export interface Item {
 }
 
 const service = 'foundation/internal/shelf.Service';
+
+export type ReleaseMode = 'jar' | 'zip'
+export type Adoption = {
+  id: string;
+  path: string;
+  name: string;
+  version: string;
+  source: string;
+  issue: string;
+} & ({ manager: Manager; mode: 'native' | 'portable' } | { manager: 'toolshelf'; mode: ReleaseMode })
+
+export type ReleaseRequest = { path: string; repo: string; pattern: string; mode: ReleaseMode }
+export interface ReleasePlan extends ReleaseRequest {
+  version: string
+  assets: {name: string; size: number; digest: string; matched: boolean}[] | null
+  selected: string
+  warning: string
+}
+export const previewRelease = ({path, repo, pattern, mode}: ReleaseRequest): Promise<ReleasePlan> =>
+  Call.ByName(`${service}.PreviewRelease`, path, repo, pattern, mode)
+export const adoptRelease = ({path, repo, pattern, mode}: ReleaseRequest): Promise<Adoption> =>
+  Call.ByName(`${service}.AdoptRelease`, path, repo, pattern, mode)
+
+export const pickAdoptionFile = (): Promise<string> => Call.ByName(`${service}.PickAdoptionFile`)
+export const adoptions = async (): Promise<Adoption[]> => (await Call.ByName(`${service}.Adoptions`)) ?? []
+export const adoptionLatest = (id: string): Promise<string> => Call.ByName(`${service}.AdoptionLatest`, id)
+export const releaseAdoption = (id: string): Promise<void> => Call.ByName(`${service}.ReleaseAdoption`, id)
+export const adopt = (plan: Adoption): Promise<Adoption> =>
+  Call.ByName(`${service}.Adopt`, plan.path, plan.manager, plan.name, plan.mode)
+export async function previewAdoption(path: string, name: string): Promise<Adoption[]> {
+  if (name) return [await Call.ByName(`${service}.PreviewPortable`, path, name)]
+  return (await Call.ByName(`${service}.PreviewAdoption`, path)) ?? []
+}
+export async function queueAdoption(id: string) {
+  const task = await Call.ByName(`${service}.QueueAdoption`, id)
+  window.dispatchEvent(new CustomEvent('toolshelf:queued', {detail: task}))
+}
 
 export interface AppRelease {
   current: string;

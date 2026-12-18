@@ -19,6 +19,9 @@ type Task struct {
 	Output   string `json:"output"`
 	Progress int    `json:"progress"` // -1 means the manager hasn't reported a percentage.
 	share    *ShareRequest
+	adoption string
+	takeover *takeoverRequest
+	storage  *storageRequest
 }
 
 type job struct {
@@ -71,7 +74,25 @@ func (q *taskQueue) submit(manager, action, name, version string) (*job, error) 
 }
 
 func (q *taskQueue) submitTask(manager, action, name, version string, share *ShareRequest) (*job, error) {
+	return q.submitBound(manager, action, name, version, share, "")
+}
+
+func (q *taskQueue) submitBound(manager, action, name, version string, share *ShareRequest, adoption string) (*job, error) {
+	return q.submitManaged(manager, action, name, version, share, adoption, nil)
+}
+func (q *taskQueue) submitManaged(manager, action, name, version string, share *ShareRequest, adoption string, req *takeoverRequest) (*job, error) {
+	return q.submitRequest(manager, action, name, version, share, adoption, req, nil)
+}
+func (q *taskQueue) submitRequest(manager, action, name, version string, share *ShareRequest, adoption string, req *takeoverRequest, move *storageRequest) (*job, error) {
 	switch action {
+	case "relocate":
+		if move == nil {
+			return nil, errors.New("需要预览存储位置 / Storage preview required")
+		}
+	case "takeover":
+		if req == nil {
+			return nil, errors.New("请先预览迁移 / Preview required")
+		}
 	case "share":
 		if share == nil {
 			return nil, errors.New("缺少来源环境")
@@ -95,8 +116,18 @@ func (q *taskQueue) submitTask(manager, action, name, version string, share *Sha
 			}
 		}
 	}
+	if adoption != "" {
+		for _, j := range q.pending {
+			if j.task.adoption == adoption {
+				return nil, errors.New("此文件已有更新任务 / Already queued")
+			}
+		}
+	}
 	q.next++
 	j := &job{task: Task{ID: q.next, Manager: manager, Action: action, Name: name, Version: version, Status: "queued", Progress: -1, share: share}, done: make(chan struct{})}
+	j.task.adoption = adoption
+	j.task.takeover = req
+	j.task.storage = move
 	q.pending = append(q.pending, j)
 	if !q.working {
 		q.working = true

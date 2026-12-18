@@ -28,7 +28,7 @@ export function miseTools(manager: Manager, mise: Item[]) {
 export function withoutManaged(items: Item[], mirrors: Item[]) {
   if (!mirrors.length) return items
   const managed = new Set(mirrors.filter(i => i.active).map(i => identity({ ...i, name: i.name.slice(i.name.indexOf(':') + 1) })))
-  return items.filter(item => !managed.has(identity(item)))
+  return items.filter(item => item.referenced || item.ownerUpdate || item.pinned || !managed.has(identity(item)))
 }
 
 export function mergeShared(manager: Manager, items: Item[], sharedNpm: Item[] = []) {

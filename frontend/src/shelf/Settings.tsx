@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Call } from '@wailsio/runtime'
-import { IconSettings, IconX, IconPalette, IconAdjustments, IconDatabase, IconRefresh, IconCheck, IconWorld, IconCloudDownload } from '@tabler/icons-react'
+import { IconSettings, IconX, IconPalette, IconAdjustments, IconDatabase, IconRefresh, IconCheck, IconWorld, IconCloudDownload, IconFolderSymlink } from '@tabler/icons-react'
 import AppUpdate from './AppUpdate'
+import StorageMove from './StorageMove'
 import Network from './Network'
 import { enqueue, managers, type Manager, type Task } from './api'
 import { info, available } from './marks'
@@ -84,14 +85,15 @@ function PreferencesDialog({ close }:{close:()=>void}) {
   const [page,setPage]=useState(0)
   const [networkState,setNetworkState]=useState<'ready'|'dirty'|'saving'>('ready')
   const [discard,setDiscard]=useState(false)
+  const [queueing,setQueueing]=useState(false)
   const requestClose=()=>{
-    if(networkState==='saving')return
+    if(networkState==='saving'||queueing)return
     if(networkState==='dirty'){setDiscard(true);return}
     close()
   }
   const dialog=useRef<HTMLDialogElement>(null)
   useEffect(()=>{const el=dialog.current!;el.showModal();return ()=>el.close()},[])
-  const sections=[t('外观与语言','Appearance'),t('功能设置','Features'),t('空间管理','Storage'),t('代理与镜像','Proxy & mirrors'),t('应用更新','App updates')]
+  const sections=[t('外观与语言','Appearance'),t('功能设置','Features'),t('空间管理','Storage'),t('代理与镜像','Proxy & mirrors'),t('应用更新','App updates'),t('存储迁移','Move storage')]
   const layouts: [Preferences['layout'],string][]=[['normal',t('标准','Standard')],['compact',t('紧凑','Compact')],['wide',t('加宽列表','Wide list')]]
   return <dialog className="ts-prefs" ref={dialog} aria-labelledby="prefs-title" onCancel={e=>{e.preventDefault();if(discard)setDiscard(false);else requestClose()}}>
     <header><h2 id="prefs-title">{t('设置','Settings')}</h2>
@@ -99,9 +101,9 @@ function PreferencesDialog({ close }:{close:()=>void}) {
         {t('放弃未保存的网络设置？','Discard unsaved network changes?')}
         <button onClick={()=>{setPage(3);setDiscard(false)}}>{t('返回编辑','Keep editing')}</button>
         <button className="destructive" onClick={close}>{t('放弃','Discard')}</button>
-      </div> : <button disabled={networkState==='saving'} className="ts-icon" aria-label={t('关闭','Close')} onClick={requestClose}><IconX/></button>}</header>
+      </div> : <button disabled={networkState==='saving'||queueing} className="ts-icon" aria-label={t('关闭','Close')} onClick={requestClose}><IconX/></button>}</header>
     <div className="prefs-body" inert={discard}>
-      <div className="prefs-tabs">{[IconPalette,IconAdjustments,IconDatabase,IconWorld,IconCloudDownload].map((Icon,i)=><button key={i} aria-pressed={page===i} onClick={()=>setPage(i)}><Icon/>{sections[i]}</button>)}
+      <div className="prefs-tabs">{[IconPalette,IconAdjustments,IconDatabase,IconWorld,IconCloudDownload,IconFolderSymlink].map((Icon,i)=><button key={i} disabled={queueing} aria-pressed={page===i} onClick={()=>setPage(i)}><Icon/>{sections[i]}</button>)}
         <small>ToolShelf · {__APP_VERSION__}</small></div>
       <div className="prefs-content" key={page} hidden={page===3}>
         {!saved && <p role="alert">{t('无法写入本地存储，更改仅本次生效。','Local storage unavailable. Changes apply to this session only.')}</p>}
@@ -130,6 +132,7 @@ function PreferencesDialog({ close }:{close:()=>void}) {
         </>}
         {page===2 && <Storage/>}
         {page===4 && <AppUpdate networkReady={networkState==='ready'} close={requestClose}/>}
+        {page===5 && <StorageMove networkReady={networkState==='ready'} close={close} setQueueing={setQueueing} formatBytes={bytes}/>}
       </div>
       <div className="prefs-content" hidden={page!==3}><Network visible={page===3} onState={setNetworkState}/></div>
     </div>

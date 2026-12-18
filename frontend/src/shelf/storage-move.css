@@ -1,0 +1,7 @@
+.storage-move .move-source{display:flex;gap:10px;padding-block:10px;overflow-wrap:anywhere}
+.storage-move .move-source input{flex:none}
+.storage-move .move-source:has(:disabled){cursor:default;color:var(--mute)}
+.storage-move input[type=text]{width:0;flex:1;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 9px;background:var(--panel);color:var(--ink);font-size:13px}
+.storage-move>button,.storage-move .ts-error{margin-top:12px}
+.storage-move .move-plan{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:13px}
+.storage-move .move-plan code{color:var(--ink);white-space:pre-wrap}

@@ -11,14 +11,18 @@ import (
 )
 
 type Item struct {
-	Name    string `json:"name"`
-	Version string `json:"version"`
-	Path    string `json:"path"`
-	Active  bool   `json:"active"`
-	Linked  bool   `json:"linked"`
-	Command string `json:"command,omitempty"`
-	GoEnv   string `json:"goEnv,omitempty"`
-	module  string
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Path        string `json:"path"`
+	Active      bool   `json:"active"`
+	Linked      bool   `json:"linked"`
+	Group       string `json:"group,omitempty"`
+	Referenced  bool   `json:"referenced,omitempty"`
+	OwnerUpdate bool   `json:"ownerUpdate,omitempty"`
+	Pinned      bool   `json:"pinned,omitempty"`
+	Command     string `json:"command,omitempty"`
+	GoEnv       string `json:"goEnv,omitempty"`
+	module      string
 }
 
 type Service struct{}
@@ -150,7 +154,7 @@ func (op operation) run(manager, action, name, version string, list listFunc, ex
 			if manager != "mise" && action != "install" && !it.Active {
 				return "", errors.New("历史版本仅供查看")
 			}
-			if it.Linked && (manager != "mise" || action != "use") {
+			if it.Linked && !(manager == "mise" && action == "use") && !(action == "update" && it.OwnerUpdate && it.Active && it.Referenced) {
 				return "", errors.New("此安装是链接或仍被 mise 引用，请先解除关联")
 			}
 		}

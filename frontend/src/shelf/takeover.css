@@ -1,0 +1,15 @@
+.ts-dialog.ts-adopt[data-view=scan] {width:min(690px,92vw);overflow-wrap:anywhere}
+.ts-adopt[data-view=list] header + .adopt-actions {justify-content:flex-start;margin-bottom:16px}
+.ts-adopt .take-group {content-visibility:auto;contain-intrinsic-size:auto 155px}
+.ts-adopt .take-row {display:grid;gap:5px;font-size:13px}
+.ts-adopt .take-row:not(:first-child) {margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ts-adopt .take-line {display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap}
+.ts-adopt .take-row code,.ts-adopt .take-row small,.ts-adopt .take-line>span:not([class]),.ts-adopt .take-size {font-size:12px;color:var(--mute)}
+.ts-adopt .take-size {margin-inline-start:auto;white-space:nowrap}
+.ts-adopt .take-primary,.ts-adopt .take-repeat {background:var(--active);color:var(--accent);border-radius:7px}
+.ts-adopt .take-primary {margin-top:12px;padding:10px 12px;user-select:text}
+.ts-adopt .take-repeat {padding:3px 7px;font-size:12px}
+.ts-adopt .take-danger {color:var(--fd-danger)}
+.ts-adopt .take-clean {margin:16px 0 0;min-width:0;border:1px solid var(--line);border-radius:12px;padding:6px 13px}
+.ts-adopt .take-clean legend {font-weight:600;padding:0 5px}
+.ts-adopt .take-clean .adopt-ack {margin:10px 0}

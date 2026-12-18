@@ -6,11 +6,21 @@ import (
 )
 
 func TestWinGetProxyOnlyForNetworkCommands(t *testing.T) {
+	defer func() { checkWinGetProxy = winGetProxyAllowed }()
+	checkWinGetProxy = func() bool { return true }
 	spec, ok := platformNetwork("winget")
 	if !ok {
 		t.Fatal("WinGet unavailable")
 	}
 	proxy := NetworkConfig{Proxy: "http://127.0.0.1:7890"}
+	t.Run("policy disabled", func(t *testing.T) {
+		checkWinGetProxy = func() bool { return false }
+		defer func() { checkWinGetProxy = func() bool { return true } }()
+		args, env, e := applyNetwork(spec, "winget", "winget.exe", []string{"upgrade"}, proxy)
+		if e != nil || slices.Contains(args, "--proxy") || !slices.Contains(env, "HTTPS_PROXY="+proxy.Proxy) {
+			t.Fatal(args, env, e)
+		}
+	})
 	tests := []struct {
 		name, program string
 		args, want    []string

@@ -4,7 +4,7 @@ import { enqueue, enqueueShare, previewShare, type Action, type Manager, type Sh
 import { Mark, info } from './marks'
 import { useSettings } from './i18n'
 
-export type Request = { manager: Manager; action: Exclude<Action, 'clean'>; name: string; version: string; latest?: string; share?: ShareRequest }
+export type Request = { manager: Manager; action: Exclude<Action, 'clean'|'takeover'|'relocate'>; name: string; version: string; latest?: string; share?: ShareRequest }
 
 export default function Operation({ initial, close, sources }: {
   initial: Request; close: () => void; sources: Manager[]

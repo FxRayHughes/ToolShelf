@@ -22,6 +22,20 @@ func (Service) Cancel(id int, expectedStatus string) error { return jobs.cancel(
 
 func performTask(ctx context.Context, t Task, report func(int)) (string, error) {
 	op := operation{ctx: ctx, report: report}
+	if t.storage != nil {
+		return op.moveStorage(*t.storage)
+	}
+	if t.takeover != nil {
+		return op.takeOver(*t.takeover)
+	}
+	if t.adoption != "" {
+		return op.updateAdopted(t)
+	}
+	if t.Action == "remove" || t.Action == "update" || t.Action == "install" {
+		if e := checkBoundPackage(t); e != nil {
+			return "", e
+		}
+	}
 	if t.Manager == "toolshelf" && t.Name == "ToolShelf" && (t.Action == "update" || t.Action == "download") {
 		return op.updateApp(t.Version, t.Action == "update")
 	}

@@ -22,7 +22,7 @@ import (
 const repoPath = "FxRayHughes/ToolShelf"
 const releaseEndpoint = "https://api.github.com/repos/" + repoPath + "/releases/latest"
 
-var appVersion = "v0.5.1" // set by build-toolshelf.py for release builds
+var appVersion = "v0.6.0" // set by build-toolshelf.py for release builds
 var afterUpdate func()
 
 func OnAppUpdated(f func()) { afterUpdate = f }
@@ -187,6 +187,9 @@ func (op operation) updateApp(tag string, install bool) (string, error) {
 }
 func (op operation) fetchApp(c *http.Client, n NetworkView, r AppRelease, file string) (string, error) {
 	direct := "https://github.com/" + repoPath + "/releases/download/" + r.Latest + "/" + r.Asset
+	return op.fetchRelease(c, n, r, file, direct)
+}
+func (op operation) fetchRelease(c *http.Client, n NetworkView, r AppRelease, file, direct string) (string, error) {
 	var addresses []string
 	for _, m := range n.Mirrors {
 		if m.Enabled {

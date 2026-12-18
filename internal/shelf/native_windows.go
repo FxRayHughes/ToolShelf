@@ -49,6 +49,9 @@ func (op operation) platformExec(limit time.Duration, m string, args ...string) 
 	case "winget":
 		return op.runExternal(limit, "winget.exe", args...)
 	case "scoop":
+		if len(args) == 2 && args[0] == "status" && args[1] == "--local" {
+			return op.runExternal(limit, shellProgram(), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", scoopStatusScript)
+		}
 		launcher, err := findProgram("scoop.ps1")
 		if err != nil {
 			return "", err
@@ -140,22 +143,7 @@ func wingetItems(data []byte) ([]Item, error) {
 	if err := json.Unmarshal([]byte(strings.TrimPrefix(string(data), "\ufeff")), &doc); err != nil {
 		return nil, err
 	}
-	roots := []string{}
-	for _, base := range []string{os.Getenv("LOCALAPPDATA"), os.Getenv("ProgramFiles")} {
-		if base == "" {
-			continue
-		}
-		root := filepath.Join(base, "Microsoft", "WinGet", "Packages")
-		if base == os.Getenv("ProgramFiles") {
-			root = filepath.Join(base, "WinGet", "Packages")
-		}
-		entries, _ := os.ReadDir(root)
-		for _, e := range entries {
-			if e.IsDir() {
-				roots = append(roots, filepath.Join(root, e.Name()))
-			}
-		}
-	}
+	installs := registeredInstalls()
 	rows := []Item{}
 	seen := map[string]bool{}
 	for _, source := range doc.Sources {
@@ -171,13 +159,8 @@ func wingetItems(data []byte) ([]Item, error) {
 				continue
 			}
 			seen[key] = true
-			item := Item{Name: pkg.PackageIdentifier, Version: pkg.Version, Active: true}
-			for _, root := range roots {
-				if strings.HasPrefix(strings.ToLower(filepath.Base(root)), strings.ToLower(item.Name)+"_") {
-					item.Path = resolved(root)
-					break
-				}
-			}
+			item := Item{Name: pkg.PackageIdentifier, Version: pkg.Version, Active: true, Group: wingetGroup(pkg.PackageIdentifier)}
+			item.Path = installs.location(item.Name, item.Version)
 			rows = append(rows, item)
 		}
 	}
@@ -197,6 +180,9 @@ func platformReference(manager string, item, ref Item) bool {
 	if manager != "winget" {
 		return false
 	}
+	if item.Path != "" {
+		return false
+	} // A known directory takes precedence over a name match.
 	id := strings.ToLower(item.Name)
 	tool := wingetNames[id]
 	switch {

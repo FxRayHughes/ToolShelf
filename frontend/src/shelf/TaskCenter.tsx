@@ -60,6 +60,8 @@ export default function TaskCenter() {
     done: t('已完成', 'Completed'), error: t('失败', 'Failed'),
   }
   const verbs = {
+    relocate: t('迁移存储', 'Move storage'),
+    takeover: t('迁移至 mise', 'Move to mise'),
     share: t('提取为全局工具', 'Share globally'),
     install: t('安装', 'Install'), use: t('设为全局', 'Set global'),
     update: t('更新', 'Update'), remove: t('移除', 'Remove'),
